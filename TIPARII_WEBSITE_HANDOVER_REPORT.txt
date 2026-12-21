@@ -1,0 +1,117 @@
+TIPARII FRANCHISE WEBSITE — PROJECT HANDOVER REPORT
+
+Project: Tiparii Pure Bliss franchise lead-generation website
+Repository: https://github.com/rspm-co/tiparii_icecream
+Prepared: 10 October 2026
+
+1. PROJECT OBJECTIVE
+
+Tiparii was built as a premium franchise lead-generation website, not as an ice-cream shop or ordering website. Its primary purpose is to present the Tiparii brand professionally, create confidence in the franchise opportunity and generate qualified franchise enquiries.
+
+The website is centred on one clear action: Apply for Franchise. Every major section, call to action and form supports that conversion journey.
+
+2. HOW THE WEBSITE WAS BUILT
+
+The website uses HTML5, CSS3, Vanilla JavaScript (ES6), GSAP, LottieFiles/lottie-web, Font Awesome, Google Fonts (Poppins and Inter), PHP and MySQL.
+
+No front-end framework was used. This makes the project fast, lightweight, easy to maintain and suitable for shared hPanel hosting.
+
+3. DESIGN AND CONVERSION APPROACH
+
+The design follows a minimal, premium and brand-led direction using Tiparii blue, light sky-blue, white space and dark blue typography.
+
+Key decisions:
+- No navigation menu in the hero, keeping focus on the franchise enquiry CTA.
+- Apply for Franchise and Call Now as prominent conversion actions.
+- Responsive layout for desktop, tablet and mobile visitors.
+- Tight, connected section spacing for a clean browsing flow.
+- Soft GSAP animation and hover effects.
+- Smooth FAQ accordion animation.
+- Full-card clickable franchise locations for easier mobile use.
+
+4. COMPLETED WEBSITE SECTIONS
+
+- Branded blue Lottie loading screen.
+- Franchise hero section with CTA buttons, product visual and trust badges.
+- Tiparii Story with brand background, vision, mission and supplied imagery.
+- Franchise Highlights including no franchise fees, no royalty and no company service charges.
+- Why Choose Tiparii support-benefit cards.
+- Business Opportunity cards.
+- Autoplaying muted Tiparii cart video.
+- Product / flavour slider, with centred active product highlighting.
+- Dynamic franchise-network location cards with Google Maps links.
+- 250 carts started in just 6 months growth milestone.
+- Partner Voices YouTube video testimonials for Rajvi Patil, Deepak Rodi and Sarthak Sonawane.
+- Smooth FAQ section.
+- View and download links for the Franchise Information Manual PDF.
+- Franchise enquiry form with arithmetic anti-spam verification.
+- Final CTA, social links, Privacy Policy and Terms pages.
+
+5. LEAD FORM AND DATABASE FOUNDATION
+
+The public enquiry form captures name, mobile number, city, preferred location, message and a simple arithmetic verification answer.
+
+The form includes browser and server validation, 10-digit mobile number validation, session-based captcha expiry and secure prepared SQL statements.
+
+The MySQL database structure supports future multi-brand lead management:
+- brands
+- leads
+- admin_users
+- lead_notes
+
+Tiparii is inserted as the first active brand. The public investment-budget field has been removed. A database migration is included for existing installations.
+
+6. ADMIN FOUNDATION
+
+An admin-panel foundation is available in the /admin/ directory. It includes login, lead listing, lead status updates, logout and setup files.
+
+Before use:
+1. Import database/schema.sql through phpMyAdmin.
+2. Create api/config.php from api/config.example.php.
+3. Enter the hPanel MySQL credentials in api/config.php.
+4. Complete the initial admin setup.
+5. Use HTTPS and a strong admin password on the production domain.
+
+7. HOW TO MAKE THE WEBSITE LIVE ON HPANEL
+
+1. Download the latest main branch from GitHub or upload project files through hPanel File Manager.
+2. Upload the contents of the project to public_html/.
+3. Upload the cart video separately to public_html/assets/videos/tiparii-cart.mp4.
+4. Create the MySQL database and database user in hPanel.
+5. Import database/schema.sql into the database using phpMyAdmin.
+6. Create public_html/api/config.php from api/config.example.php and add the live database credentials.
+7. Use PHP 8.1 or later with PDO MySQL enabled.
+8. Confirm SSL/HTTPS is active.
+9. Submit a test enquiry and verify it appears in the MySQL database and admin area.
+
+The cart MP4 is excluded from Git because it is a large media file. It must be uploaded directly to hosting at assets/videos/tiparii-cart.mp4.
+
+8. IMPORTANT PROJECT FILES
+
+index.html - Main franchise landing page.
+css/style.css - Main styles and responsive layout.
+css/legal-pages.css - Shared legal-page styles.
+js/main.js - Loader, GSAP and global interactions.
+js/form.js - Enquiry form submission and verification.
+js/locations.js - Franchise-network locations.
+js/products.js - Product slider and active flavour position.
+js/video-testimonials.js - Lazy-loading YouTube testimonial videos.
+api/ - PHP endpoints and configuration template.
+database/schema.sql - Database setup script.
+admin/ - Admin panel foundation.
+assets/documents/tiparii-franchise-manual.pdf - Downloadable franchise manual.
+
+9. ONGOING MAINTENANCE
+
+- Never commit api/config.php to GitHub.
+- Test a complete form submission after hosting or PHP updates.
+- Keep the official social-media URLs current.
+- Update franchise locations in js/locations.js.
+- Add new testimonials through the existing YouTube card pattern.
+- Optimise images before placing them in assets/.
+- Review Privacy Policy and Terms with a legal professional before a full public launch.
+- Back up the MySQL database regularly through hPanel.
+
+10. RELEASE STATUS
+
+The landing page, legal pages, franchise manual, media integrations, lead form and MySQL-ready backend are complete and available in the GitHub repository. The final live state depends on the hPanel files, MySQL configuration and domain/SSL setup being in place.

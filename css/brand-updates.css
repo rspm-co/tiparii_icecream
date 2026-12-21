@@ -1,8 +1,15 @@
 .section {
-  padding: 28px 0;
+  padding: 22px 0;
 }
 .hero-grid {
-  padding-bottom: 95px;
+  gap: 40px;
+  padding: 52px 0 88px;
+}
+.hero {
+  min-height: 690px;
+}
+.site-header {
+  height: 82px;
 }
 .about-image {
   height: auto;
@@ -14,7 +21,7 @@
   object-position: center;
 }
 .section-heading {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 .values-label,
 .highlights-label {
@@ -32,14 +39,14 @@
   margin-top: 0;
 }
 .pillars article {
-  padding: 14px 16px;
+  padding: 12px 14px;
 }
 .pillars p {
   font-size: 0.82rem;
 }
 .captcha-question{display:flex!important;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:0!important;font-size:.75rem!important}.captcha-question span{display:flex;align-items:center;gap:7px}.captcha-question i{color:var(--blue);font-size:1rem}.captcha-question input{width:90px!important;margin:0!important;padding:8px 10px!important;text-align:center}.captcha-loading,.captcha-error{display:flex;align-items:center;gap:8px;font-size:.75rem}.captcha-loading i{color:var(--blue)}.captcha-error{color:#a46600}@media(max-width:560px){.captcha-question{align-items:flex-start;flex-direction:column}.captcha-question input{width:100%!important}}
 .highlights {
-  padding: 26px 0;
+  padding: 20px 0;
   background: #00a0e3;
   color: #dcecf4;
 }
@@ -47,7 +54,7 @@
   position: relative;
   text-align: center;
   color: #ffffff;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
 }
 .highlights-label::after {
   content: "";
@@ -88,21 +95,55 @@
   color: #e2f7ff;
 }
 .final-cta {
-  padding: 68px 0;
+  padding: 54px 0;
   background: #00a0e3;
 }
 footer {
-  padding-top: 42px;
+  padding-top: 34px;
 }
 .footer-bottom {
-  margin-top: 30px;
+  margin-top: 24px;
+}
+.about,
+.enquiry-grid {
+  gap: 70px;
+}
+.feature-card {
+  padding: 22px;
+}
+.feature-card > i {
+  margin-bottom: 15px;
+}
+.metric {
+  min-height: 200px;
+  padding: 21px 18px;
+}
+.metric i {
+  margin-bottom: 17px;
 }
 @media (max-width: 560px) {
   .section {
-    padding: 22px 0;
+    padding: 18px 0;
   }
   .hero-grid {
-    padding-bottom: 76px;
+    padding: 36px 0 64px;
+  }
+  .hero {
+    min-height: auto;
+  }
+  .site-header {
+    height: 70px;
+  }
+  .about,
+  .enquiry-grid {
+    gap: 28px;
+  }
+  .feature-card {
+    padding: 19px;
+  }
+  .metric {
+    min-height: 0;
+    padding: 18px 16px;
   }
   .highlights-grid {
     grid-template-columns: 1fr;

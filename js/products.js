@@ -1,53 +1,92 @@
-const coneProducts = [
-  "Berry's Noir ", 'Butterscotch Bliss', 'Heartland Nuts', 'Kitkat Crush', "Mocha's Roasted Almond ",
-  'Nightfall Chocolate', 'Orange Nagpur', 'Pink Guava Paradise', 'Pistachio Bliss', 'Ratnagiri Hapus',
-  'Royal Gulkand Palace', 'Strawberry Punch', 'Tripple chocolate', 'vanilla'
+const tipariiFlavours = [
+  { name: 'Pistachio Bliss', image: 'Pistachio Bliss', accent: '#9bd486', glow: '#d8f3c9', description: 'A rich, nutty favourite with a creamy finish.' },
+  { name: 'Ratnagiri Hapus', image: 'Ratnagiri Hapus', accent: '#f5bb3e', glow: '#ffe8ad', description: 'The bright, sun-ripened taste of Ratnagiri mango.' },
+  { name: 'Strawberry Punch', image: 'Strawberry Punch', accent: '#ed6f9c', glow: '#ffd1e0', description: 'A lively berry scoop made for instant smiles.' },
+  { name: 'Nightfall Chocolate', image: 'Nightfall Chocolate', accent: '#795044', glow: '#d7b19f', description: 'Deep chocolate indulgence with a velvety finish.' },
+  { name: "Berry's Noir", image: "Berry's Noir ", accent: '#7770e9', glow: '#d6d4ff', description: 'A bold berry-forward cone with a playful twist.' },
+  { name: 'Butterscotch Bliss', image: 'Butterscotch Bliss', accent: '#dc9f45', glow: '#ffe0a6', description: 'A buttery, golden classic with a caramel-kissed finish.' },
+  { name: 'Heartland Nuts', image: 'Heartland Nuts', accent: '#aa754c', glow: '#edcfb1', description: 'A hearty nut-filled scoop with comforting richness.' },
+  { name: 'Kitkat Crush', image: 'Kitkat Crush', accent: '#d9564d', glow: '#ffc2bb', description: 'A crunchy chocolate treat made for every break.' },
+  { name: "Mocha's Roasted Almond", image: "Mocha's Roasted Almond ", accent: '#967052', glow: '#dec3aa', description: 'Roasted almond notes layered into smooth mocha indulgence.' },
+  { name: 'Orange Nagpur', image: 'Orange Nagpur', accent: '#f28a35', glow: '#ffd0a0', description: 'A vibrant citrus scoop inspired by Nagpur oranges.' },
+  { name: 'Pink Guava Paradise', image: 'Pink Guava Paradise', accent: '#ec7aa4', glow: '#ffd0e2', description: 'A tropical pink guava escape in every bite.' },
+  { name: 'Royal Gulkand Palace', image: 'Royal Gulkand Palace', accent: '#d77daf', glow: '#ffd1e5', description: 'A fragrant rose-inspired flavour with royal character.' },
+  { name: 'Tripple Chocolate', image: 'Tripple chocolate', accent: '#4f332f', glow: '#cda9a0', description: 'Three layers of chocolate for the ultimate indulgence.' },
+  { name: 'Vanilla', image: 'vanilla', accent: '#f0d89a', glow: '#fff0c8', description: 'A timeless creamy favourite, simple and satisfying.' }
 ];
 
 function initialiseProductSlider() {
-  const carousel = document.getElementById('productCarousel');
-  if (!carousel) return;
-  carousel.innerHTML = coneProducts.map((name, index) => {
-    const source = `assets/products/${encodeURIComponent(name)}.png`;
-    const title = name.trim().replace(/\b\w/g, letter => letter.toUpperCase());
-    return `<article class="cone-card"><div class="cone-image"><img src="${source}" alt="${title} ice cream cone" loading="${index < 4 ? 'eager' : 'lazy'}"></div><h3>${title}</h3><span>Tiparii Pure Bliss</span></article>`;
-  }).join('');
-  const cards = [...carousel.querySelectorAll('.cone-card')];
+  const experience = document.getElementById('flavourExperience');
+  const stage = document.getElementById('flavourStage');
+  const coneImage = document.getElementById('flavourConeImage');
+  const flavourName = document.getElementById('activeFlavorName');
+  const flavourDescription = document.getElementById('activeFlavorDescription');
+  const chips = document.getElementById('flavourChips');
+  if (!experience || !stage || !coneImage || !flavourName || !flavourDescription || !chips) return;
+
+  chips.innerHTML = tipariiFlavours.map((flavour, index) => `
+    <button class="flavour-chip${index === 0 ? ' is-active' : ''}" type="button" data-flavour-index="${index}" style="--flavour-accent:${flavour.accent}; --flavour-glow:${flavour.glow}" aria-pressed="${index === 0}">${flavour.name}</button>
+  `).join('');
+
+  const buttons = [...chips.querySelectorAll('.flavour-chip')];
+  const canAnimate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeIndex = 0;
-  const updateSideSpacing = () => {
-    const card = cards[0];
-    if (!card) return;
-    carousel.style.setProperty('--carousel-side-space', `${Math.max(0, (carousel.clientWidth - card.offsetWidth) / 2)}px`);
-  };
-  const updateActiveFlavor = () => {
-    const carouselCenter = carousel.scrollLeft + carousel.clientWidth / 2;
-    let activeCard = null;
-    let closestDistance = Infinity;
-    carousel.querySelectorAll('.cone-card').forEach(card => {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const distance = Math.abs(cardCenter - carouselCenter);
-      if (distance < closestDistance) { closestDistance = distance; activeCard = card; }
+  let autoPlay;
+
+  const renderFlavour = (index, animate = true) => {
+    activeIndex = (index + tipariiFlavours.length) % tipariiFlavours.length;
+    const flavour = tipariiFlavours[activeIndex];
+    const source = `assets/products/${encodeURIComponent(flavour.image)}.webp`;
+    buttons.forEach((button, buttonIndex) => {
+      const selected = buttonIndex === activeIndex;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
     });
-    activeIndex = cards.indexOf(activeCard);
-    cards.forEach(card => card.classList.toggle('is-active', card === activeCard));
+    stage.style.setProperty('--flavour-accent', flavour.accent);
+    stage.style.setProperty('--flavour-glow', flavour.glow);
+    flavourName.textContent = flavour.name;
+    flavourDescription.textContent = flavour.description;
+    const swapImage = () => {
+      coneImage.src = source;
+      coneImage.alt = `${flavour.name} Tiparii ice cream cone`;
+    };
+
+    if (!animate || !canAnimate || !window.gsap) {
+      swapImage();
+      stage.classList.remove('is-popping');
+      return;
+    }
+
+    window.gsap.killTweensOf(coneImage);
+    window.gsap.to(coneImage, {
+      opacity: 0,
+      scale: 0.82,
+      duration: 0.16,
+      ease: 'power1.in',
+      onComplete: () => {
+        swapImage();
+        stage.classList.remove('is-popping');
+        void stage.offsetWidth;
+        stage.classList.add('is-popping');
+        window.gsap.fromTo(coneImage, { opacity: 0, scale: 0.76, rotate: -4 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.52, ease: 'back.out(1.7)' });
+      }
+    });
   };
-  const showActiveFlavor = (index, behavior = 'smooth') => {
-    activeIndex = (index + cards.length) % cards.length;
-    const card = cards[activeIndex];
-    cards.forEach(item => item.classList.toggle('is-active', item === card));
-    carousel.scrollTo({ left: Math.max(0, card.offsetLeft - (carousel.clientWidth - card.offsetWidth) / 2), behavior });
+
+  const pauseAutoPlay = () => window.clearInterval(autoPlay);
+  const startAutoPlay = () => {
+    pauseAutoPlay();
+    autoPlay = window.setInterval(() => renderFlavour(activeIndex + 1), 3600);
   };
-  const move = direction => showActiveFlavor(activeIndex + direction);
-  document.getElementById('productPrev').addEventListener('click', () => move(-1));
-  document.getElementById('productNext').addEventListener('click', () => move(1));
-  let timer;
-  const pause = () => clearInterval(timer);
-  const play = () => { pause(); timer = setInterval(() => showActiveFlavor(activeIndex + 1), 3500); };
-  carousel.addEventListener('mouseenter', pause); carousel.addEventListener('mouseleave', play);
-  carousel.addEventListener('focusin', pause); carousel.addEventListener('focusout', play); play();
-  let scrollFrame;
-  carousel.addEventListener('scroll', () => { cancelAnimationFrame(scrollFrame); scrollFrame = requestAnimationFrame(updateActiveFlavor); }, { passive: true });
-  window.addEventListener('resize', () => { updateSideSpacing(); showActiveFlavor(activeIndex, 'auto'); });
-  updateSideSpacing();
-  showActiveFlavor(0, 'auto');
+  buttons.forEach(button => button.addEventListener('click', () => {
+    renderFlavour(Number(button.dataset.flavourIndex));
+    startAutoPlay();
+  }));
+  experience.addEventListener('mouseenter', pauseAutoPlay);
+  experience.addEventListener('mouseleave', startAutoPlay);
+  experience.addEventListener('focusin', pauseAutoPlay);
+  experience.addEventListener('focusout', event => { if (!experience.contains(event.relatedTarget)) startAutoPlay(); });
+  document.addEventListener('visibilitychange', () => document.hidden ? pauseAutoPlay() : startAutoPlay());
+  renderFlavour(0, false);
+  startAutoPlay();
 }

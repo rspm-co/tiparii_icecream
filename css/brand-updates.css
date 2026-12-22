@@ -12,9 +12,15 @@
   height: 82px;
 }
 .about-image {
+  width: min(100%, 280px);
   height: auto;
   aspect-ratio: 899 / 1549;
   background: #102033;
+  justify-self: center;
+}
+.section.about {
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 .about-image img {
   object-fit: cover;
@@ -138,6 +144,10 @@ footer {
   .enquiry-grid {
     gap: 28px;
   }
+  .about-image {
+    width: min(100%, 250px);
+  }
+  .section.about { padding-top: 14px; padding-bottom: 14px; }
   .feature-card {
     padding: 19px;
   }

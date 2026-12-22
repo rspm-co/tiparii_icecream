@@ -127,6 +127,31 @@ footer {
 .metric i {
   margin-bottom: 17px;
 }
+.office-hours {
+  align-items: flex-start;
+}
+.office-hours span {
+  display: grid;
+  gap: 1px;
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.office-hours b {
+  color: var(--ink);
+  font-size: .83rem;
+}
+.footer-hours {
+  display: block;
+  margin-top: 10px;
+  color: #b7d0dc;
+  font-size: .72rem;
+}
+.footer-hours i {
+  margin-right: 5px;
+  color: #d7f7ff;
+}
 @media (max-width: 560px) {
   .section {
     padding: 18px 0;

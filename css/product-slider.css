@@ -1,5 +1,6 @@
 .products {
   background: #00a0e3;
+  overflow-x: clip;
 }
 .products .eyebrow,
 .products h2 {
@@ -21,7 +22,7 @@
   --flavour-glow: #d8f3c9;
   position: relative;
   display: grid;
-  min-height: 350px;
+  min-height: 310px;
   place-items: center;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .33);
@@ -44,7 +45,7 @@
   z-index: 1;
   display: block;
   width: min(78%, 270px);
-  height: 310px;
+  height: 280px;
   object-fit: contain;
   filter: drop-shadow(0 16px 18px rgba(0, 59, 99, .23));
   transform-origin: 50% 72%;
@@ -97,9 +98,18 @@
 }
 .flavour-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
 }
+.flavour-marquee { position: relative; left: 50%; width: 100vw; margin-top: 12px; transform: translateX(-50%); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.flavour-marquee::-webkit-scrollbar { display: none; }
+.flavour-marquee-track { display: flex; width: max-content; animation: flavour-marquee-scroll 75s linear infinite; }
+.flavour-marquee-group { flex: none; padding: 4px 10px 4px 0; }
+.flavour-marquee .flavour-chip { flex: none; white-space: nowrap; }
+.flavour-marquee:hover .flavour-marquee-track, .flavour-marquee:focus-within .flavour-marquee-track, .flavour-marquee.is-paused .flavour-marquee-track { animation-play-state: paused; }
+.flavour-motion-toggle { display: block; margin: 0 auto; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: #fff; font: 600 .72rem Inter, sans-serif; cursor: pointer; }
+.flavour-motion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes flavour-marquee-scroll { to { transform: translateX(-50%); } }
 .flavour-chip {
   min-height: 39px;
   padding: 9px 15px;
@@ -139,7 +149,6 @@
   .flavour-stage img { height: 280px; }
   .flavour-details { max-width: 530px; margin: 0 auto; text-align: center; }
   .flavour-details > p:not(.flavour-kicker):not(.flavour-hint) { margin-right: auto; margin-left: auto; }
-  .flavour-chips { justify-content: center; }
   .flavour-hint { justify-content: center; }
 }
 @media (max-width: 560px) {
@@ -148,9 +157,13 @@
   .flavour-stage img { height: 235px; width: min(78%, 235px); }
   .flavour-details h3 { font-size: 2rem; }
   .flavour-chip { min-height: 35px; padding: 8px 12px; font-size: .7rem; }
+  .flavour-marquee { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flavour-stage.is-popping .flavour-glow,
   .flavour-stage.is-popping .flavour-confetti { animation: none; }
   .flavour-chip { transition: none; }
+  .flavour-marquee-track { animation: none; }
+  .flavour-marquee-group[aria-hidden='true'] { display: none; }
+  .flavour-motion-toggle { display: none; }
 }

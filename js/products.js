@@ -27,8 +27,32 @@ function initialiseProductSlider() {
   chips.innerHTML = tipariiFlavours.map((flavour, index) => `
     <button class="flavour-chip${index === 0 ? ' is-active' : ''}" type="button" data-flavour-index="${index}" style="--flavour-accent:${flavour.accent}; --flavour-glow:${flavour.glow}" aria-pressed="${index === 0}">${flavour.name}</button>
   `).join('');
-
-  const buttons = [...chips.querySelectorAll('.flavour-chip')];
+  const marquee = document.createElement('div');
+  marquee.className = 'flavour-marquee';
+  marquee.setAttribute('aria-label', 'Choose a flavour');
+  const track = document.createElement('div');
+  track.className = 'flavour-marquee-track';
+  chips.classList.add('flavour-marquee-group');
+  chips.removeAttribute('aria-label');
+  const duplicate = chips.cloneNode(true);
+  duplicate.removeAttribute('id');
+  duplicate.setAttribute('aria-hidden', 'true');
+  duplicate.querySelectorAll('button').forEach(button => { button.tabIndex = -1; });
+  track.append(chips, duplicate);
+  marquee.append(track);
+  experience.insertAdjacentElement('afterend', marquee);
+  const motionToggle = document.createElement('button');
+  motionToggle.type = 'button';
+  motionToggle.className = 'flavour-motion-toggle';
+  motionToggle.textContent = 'Pause flavour movement';
+  motionToggle.setAttribute('aria-pressed', 'false');
+  marquee.insertAdjacentElement('afterend', motionToggle);
+  motionToggle.addEventListener('click', () => {
+    const paused = marquee.classList.toggle('is-paused');
+    motionToggle.setAttribute('aria-pressed', String(paused));
+    motionToggle.textContent = paused ? 'Resume flavour movement' : 'Pause flavour movement';
+  });
+  const buttons = [...marquee.querySelectorAll('.flavour-chip')];
   const canAnimate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeIndex = 0;
   let autoPlay;
@@ -37,8 +61,8 @@ function initialiseProductSlider() {
     activeIndex = (index + tipariiFlavours.length) % tipariiFlavours.length;
     const flavour = tipariiFlavours[activeIndex];
     const source = `assets/products/${encodeURIComponent(flavour.image)}.webp`;
-    buttons.forEach((button, buttonIndex) => {
-      const selected = buttonIndex === activeIndex;
+    buttons.forEach(button => {
+      const selected = Number(button.dataset.flavourIndex) === activeIndex;
       button.classList.toggle('is-active', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
@@ -80,8 +104,12 @@ function initialiseProductSlider() {
   };
   buttons.forEach(button => button.addEventListener('click', () => {
     renderFlavour(Number(button.dataset.flavourIndex));
-    startAutoPlay();
+    pauseAutoPlay();
   }));
+  marquee.addEventListener('mouseenter', pauseAutoPlay);
+  marquee.addEventListener('mouseleave', startAutoPlay);
+  marquee.addEventListener('focusin', pauseAutoPlay);
+  marquee.addEventListener('focusout', event => { if (!marquee.contains(event.relatedTarget)) startAutoPlay(); });
   experience.addEventListener('mouseenter', pauseAutoPlay);
   experience.addEventListener('mouseleave', startAutoPlay);
   experience.addEventListener('focusin', pauseAutoPlay);

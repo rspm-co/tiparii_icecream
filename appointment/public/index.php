@@ -4,9 +4,9 @@ $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && in_array(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0], ['localhost', '127.0.0.1'], true);
 $config = [];
 if (!$local) {
-    $privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: dirname(__DIR__, 2) . '/tiparii-appointment-private';
-    $privateRoot = realpath($privateRoot);
     $documentRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: ($documentRoot ? dirname($documentRoot) . '/tiparii-appointment-private' : '');
+    $privateRoot = realpath($privateRoot);
     if (!$privateRoot || !$documentRoot || $privateRoot === $documentRoot || str_starts_with($privateRoot, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) { http_response_code(503); exit('The appointment portal is not available yet.'); }
     $path = $privateRoot . '/private/config.php';
     $config = is_file($path) ? require $path : [];

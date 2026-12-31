@@ -2,7 +2,8 @@
 declare(strict_types=1);
 // CLI only. Requires a verified private transport adapter; never sends by default.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-$configPath = dirname(__DIR__) . '/private/config.php';
+$privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: (is_file(dirname(__DIR__) . '/private/config.php') ? dirname(__DIR__) : dirname(__DIR__, 3) . '/tiparii-appointment-private');
+$configPath = $privateRoot . '/private/config.php';
 if (!is_file($configPath)) { fwrite(STDERR, "Private configuration missing.\n"); exit(1); }
 $config = require $configPath;
 if (!is_array($config) || ($config['whatsapp_enabled'] ?? false) !== true) { echo "WhatsApp disabled; no messages sent.\n"; exit; }

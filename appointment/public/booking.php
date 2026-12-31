@@ -5,16 +5,19 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 if (($_SERVER['HTTPS'] ?? '') !== 'on') { http_response_code(403); echo '{"error":"HTTPS is required."}'; exit; }
-$privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: dirname(__DIR__, 2) . '/tiparii-appointment-private';
-$privateRoot = realpath($privateRoot);
 $documentRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+$privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: ($documentRoot ? dirname($documentRoot) . '/tiparii-appointment-private' : '');
+$privateRoot = realpath($privateRoot);
 if (!$privateRoot || !$documentRoot || $privateRoot === $documentRoot || str_starts_with($privateRoot, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) { http_response_code(503); echo '{"error":"Booking is not configured."}'; exit; }
 $configPath = $privateRoot . '/private/config.php';
 if (!is_file($configPath)) { http_response_code(503); echo '{"error":"Booking is not configured."}'; exit; }
 $config = require $configPath;
 if (!is_array($config) || ($config['booking_enabled'] ?? false) !== true || empty($config['dsn']) || empty($config['db_user']) || empty($config['turnstile_secret']) || empty($config['turnstile_site_key']) || empty($config['turnstile_hostname']) || strlen((string)($config['rate_limit_secret'] ?? '')) < 32) { http_response_code(503); echo '{"error":"Booking is not configured."}'; exit; }
 if (strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) !== strtolower((string)$config['turnstile_hostname'])) { http_response_code(403); echo '{"error":"Invalid host."}'; exit; }
-require $privateRoot . '/app/tiparii-turnstile.php';
+$turnstilePath = $privateRoot . '/app/tiparii-turnstile.php';
+if (!is_file($turnstilePath)) $turnstilePath = dirname(__DIR__) . '/app/tiparii-turnstile.php';
+if (!is_file($turnstilePath)) { http_response_code(503); echo '{"error":"Booking is not configured."}'; exit; }
+require $turnstilePath;
 session_name('tiparii_appointment'); ini_set('session.use_strict_mode','1');
 session_set_cookie_params(['httponly'=>true,'secure'=>true,'samesite'=>'Strict','path'=>'/']); session_start();
 date_default_timezone_set('Asia/Kolkata');

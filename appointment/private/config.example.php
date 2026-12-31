@@ -25,5 +25,5 @@ return [
     'whatsapp_reminder_2h_template' => getenv('TIPARII_WHATSAPP_REMINDER_2H_TEMPLATE') ?: '',
     // Keep false until both approved reminder templates are confirmed to use the same image header and five body parameters.
     'whatsapp_reminders_same_format' => getenv('TIPARII_WHATSAPP_REMINDERS_SAME_FORMAT') === 'true',
-    'whatsapp_transport_file' => dirname(__DIR__) . '/app/tiparii-speedx.php',
+    'whatsapp_transport_file' => getenv('TIPARII_WHATSAPP_TRANSPORT_FILE') ?: dirname(__DIR__) . '/app/tiparii-speedx.php',
 ];

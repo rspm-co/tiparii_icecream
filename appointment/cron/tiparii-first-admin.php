@@ -3,7 +3,8 @@ declare(strict_types=1);
 // Private CLI setup: grant one existing admin initial Tiparii appointment access.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 if ($argc !== 2 || !filter_var($argv[1], FILTER_VALIDATE_EMAIL)) { fwrite(STDERR, "Usage: php tiparii-first-admin.php EXISTING_ADMIN_EMAIL\n"); exit(1); }
-$path = dirname(__DIR__) . '/private/config.php';
+$privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: (is_file(dirname(__DIR__) . '/private/config.php') ? dirname(__DIR__) : dirname(__DIR__, 3) . '/tiparii-appointment-private');
+$path = $privateRoot . '/private/config.php';
 if (!is_file($path)) { fwrite(STDERR, "Private configuration missing.\n"); exit(1); }
 $config = require $path;
 try {

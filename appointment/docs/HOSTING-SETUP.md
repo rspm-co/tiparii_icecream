@@ -8,34 +8,29 @@ The portal is designed to use Tiparii's existing MySQL database and its existing
 
 ## Private and public folders
 
-The public URL is `https://tiparii.com/appointment/`. Copy only the contents of `appointment/public/` into the existing site's `public_html/appointment/` directory. Place `app/`, `private/`, and `cron/` together in a separate private directory outside `public_html` and outside every other web root. Do not upload the entire repository's `appointment/` directory into `public_html`: that would expose private application files. Confirm using actual HTTP requests before launch.
+The public URL is `https://tiparii.com/appointment/`. Hostinger's existing Git auto-deployment places the repository's `appointment/` directory in `public_html/appointment/`. Its `.htaccess` routes that URL to `public/` and denies direct web access to `app/`, `cron/`, `private/`, `docs/`, and `tests/`. The database directory is also denied. Apache must honor `.htaccess`, `mod_rewrite`, and `Require all denied`; verify the denial rules on the actual server after every deployment change. Never rely on the rules without testing them.
 
 By default the public code looks for a sibling of `public_html` named `tiparii-appointment-private`. For example, if the main site's document root is `/home/USER/domains/tiparii.com/public_html`, use `/home/USER/domains/tiparii.com/tiparii-appointment-private` for the private parent. If your hosting layout differs, set the web PHP environment variable `TIPARII_APPOINTMENT_PRIVATE_ROOT` to the absolute path of the private parent. The portal will refuse to run if that path is inside the active document root or cannot be resolved.
 
-Deploy only these portal files:
+The Git-deployed files and the separately created secret configuration have this layout:
 
 ```text
 tiparii-appointment-private/       (outside public_html)
-  app/tiparii-turnstile.php
-  app/tiparii-speedx.php
   private/config.php               (created privately; never committed)
-  cron/tiparii-first-admin.php
-  cron/tiparii-cleanup-rate-limits.php
-  cron/tiparii-notifications.php
-public_html/appointment/           (public URL: /appointment/)
-  .htaccess
-  index.php
-  booking.php
-  assets/tiparii-booking.js
-  assets/tiparii-preview.css
-  assets/tiparii-logo.webp
+public_html/appointment/           (deployed automatically from Git)
+  .htaccess                        (routing and access restrictions)
+  public/                          (only this folder is served)
+  app/                             (web access denied)
+  cron/                            (web access denied; CLI only)
+  private/                         (example only; web access denied)
+  docs/                            (web access denied)
 ```
 
-Do not deploy `local-booking.php`, local tests, test adapters, the draft SQL, or `config.example.php` into a public directory. The existing main-site changes are `api/bootstrap.php`, `admin/index.php`, `admin/admin.css`, `admin/update-status.php`, `admin/appointments.php`, `admin/update-appointment.php` and `privacy-policy.html`. Back up the current versions first. These changes must be deployed together after the matching migration has been verified.
+Do not commit `local-booking.php`, local tests, test adapters, or `config.php` to the auto-deployed branch. Do not put live secrets anywhere under `public_html`. The existing main-site changes are `api/bootstrap.php`, `admin/index.php`, `admin/admin.css`, `admin/update-status.php`, `admin/appointments.php`, `admin/update-appointment.php` and `privacy-policy.html`. Back up the current versions first. These changes must be deployed together after the matching migration has been verified. Git deployment does not run the SQL migration or create the private configuration.
 
 ## Configuration
 
-Copy `appointment/private/config.example.php` to `appointment/private/config.php` in the private parent. Configure the PHP process environment using the hosting provider's supported mechanism, or edit the private configuration file directly if process environment variables are unavailable to both web and cron PHP. Never put credentials in browser JavaScript, public `.htaccess`, the public document root, or Git.
+Copy `appointment/private/config.example.php` to `tiparii-appointment-private/private/config.php` outside `public_html`. Configure the PHP process environment using the hosting provider's supported mechanism, or edit that private configuration file directly if process environment variables are unavailable to both web and cron PHP. Never put credentials in browser JavaScript, public `.htaccess`, the public document root, or Git.
 
 | Variable | Purpose |
 | --- | --- |
@@ -49,6 +44,7 @@ Copy `appointment/private/config.example.php` to `appointment/private/config.php
 | `TIPARII_WHATSAPP_TOKEN` | Private SpeedX token, only for the verified private adapter. |
 | `TIPARII_WHATSAPP_API_VERSION` / `TIPARII_WHATSAPP_PHONE_NUMBER_ID` | SpeedX API version (for example `v1.0`) and the configured phone-number ID. |
 | `TIPARII_WHATSAPP_IMAGE_URL` | Public HTTPS image URL approved for the confirmation template's header. |
+| `TIPARII_WHATSAPP_TRANSPORT_FILE` | Absolute server path to the Git-deployed `appointment/app/tiparii-speedx.php`, or a private copy of it. Web access to the Git-deployed `app/` directory must be verified as denied. |
 | `TIPARII_WHATSAPP_REMINDER_24H_TEMPLATE` / `TIPARII_WHATSAPP_REMINDER_2H_TEMPLATE` | Actual approved utility template names. |
 | `TIPARII_WHATSAPP_REMINDERS_SAME_FORMAT` | Set to `true` only after both reminder templates are confirmed to use the same image header and five body parameters. |
 
@@ -58,7 +54,7 @@ Copy `appointment/private/config.example.php` to `appointment/private/config.php
 
 1. Back up the existing database and files. Inspect the live `SHOW CREATE TABLE` output and MySQL/MariaDB version before applying `database/migrations/002-tiparii-appointments-draft.sql`. The draft assumes the existing column types in `database/schema.sql`.
 2. Test the migration first against a fresh copy of the hosted schema. MySQL DDL may commit independently, so stop and investigate any error rather than rerunning blindly. Do not import `database/schema.sql` over an existing database.
-3. Configure private credentials. Run `php appointment/cron/tiparii-first-admin.php EXISTING_ADMIN_EMAIL` from the private application directory using a real existing active Tiparii CRM administrator's email. This grants only that existing account initial Tiparii appointment super-admin access. It does not create a new login. Keep the CLI script outside web roots.
+3. Configure private credentials. Run `php /absolute/path/to/public_html/appointment/cron/tiparii-first-admin.php EXISTING_ADMIN_EMAIL` using a real existing active Tiparii CRM administrator's email. This grants only that existing account initial Tiparii appointment super-admin access. It does not create a new login. Confirm web access to `appointment/cron/` is denied; the script also refuses non-CLI execution.
 4. The existing admin at `tiparii.com/admin/` gets an Appointments link. Appointment roles are brand-scoped; users with no assigned Tiparii appointment role receive no access. The initial role command cannot be run again after a Tiparii appointment super-admin exists.
 
 ## WhatsApp limitation

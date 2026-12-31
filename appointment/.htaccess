@@ -1,9 +1,0 @@
-Options -Indexes
-RewriteEngine On
-
-# Only the public portal is routed from this directory. Never serve internals.
-RewriteRule ^(?:app|cron|private|docs|tests)(?:/|$) - [F,L,NC]
-RewriteRule ^(?:TIPARII-STATUS\.txt|config(?:\.example)?\.php)$ - [F,L,NC]
-RewriteRule ^public(?:/|$) - [L,NC]
-RewriteRule ^$ public/ [L]
-RewriteRule ^(.+)$ public/$1 [L,QSA]

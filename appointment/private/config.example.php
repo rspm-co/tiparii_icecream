@@ -8,7 +8,7 @@ return [
     'db_password' => getenv('TIPARII_DB_PASSWORD') ?: '',
     'turnstile_site_key' => getenv('TIPARII_TURNSTILE_SITE_KEY') ?: '',
     'turnstile_secret' => getenv('TIPARII_TURNSTILE_SECRET') ?: '',
-    'turnstile_hostname' => 'appointment.tiparii.com',
+    'turnstile_hostname' => 'tiparii.com',
     'turnstile_action' => 'appointment_booking',
     // Generate a random secret of at least 32 bytes and store it privately.
     'rate_limit_secret' => getenv('TIPARII_RATE_LIMIT_SECRET') ?: '',

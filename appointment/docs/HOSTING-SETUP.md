@@ -8,25 +8,27 @@ The portal is designed to use Tiparii's existing MySQL database and its existing
 
 ## Private and public folders
 
-Configure `appointment.tiparii.com` so its document root is **only** `appointment/public/`. The sibling `appointment/app/`, `appointment/private/`, `appointment/cron/`, SQL files, tests, backups, and Git metadata must not be web-accessible from this or any other domain. A separate hosting site/private parent may be necessary if a subdomain folder under another public root would expose these files. Confirm using actual HTTP requests before launch.
+The public URL is `https://tiparii.com/appointment/`. Copy only the contents of `appointment/public/` into the existing site's `public_html/appointment/` directory. Place `app/`, `private/`, and `cron/` together in a separate private directory outside `public_html` and outside every other web root. Do not upload the entire repository's `appointment/` directory into `public_html`: that would expose private application files. Confirm using actual HTTP requests before launch.
+
+By default the public code looks for a sibling of `public_html` named `tiparii-appointment-private`. For example, if the main site's document root is `/home/USER/domains/tiparii.com/public_html`, use `/home/USER/domains/tiparii.com/tiparii-appointment-private` for the private parent. If your hosting layout differs, set the web PHP environment variable `TIPARII_APPOINTMENT_PRIVATE_ROOT` to the absolute path of the private parent. The portal will refuse to run if that path is inside the active document root or cannot be resolved.
 
 Deploy only these portal files:
 
 ```text
-private parent/
+tiparii-appointment-private/       (outside public_html)
   app/tiparii-turnstile.php
   app/tiparii-speedx.php
   private/config.php               (created privately; never committed)
   cron/tiparii-first-admin.php
   cron/tiparii-cleanup-rate-limits.php
   cron/tiparii-notifications.php
-  public/
-    .htaccess
-    index.php
-    booking.php
-    assets/tiparii-booking.js
-    assets/tiparii-preview.css
-    assets/tiparii-logo.webp
+public_html/appointment/           (public URL: /appointment/)
+  .htaccess
+  index.php
+  booking.php
+  assets/tiparii-booking.js
+  assets/tiparii-preview.css
+  assets/tiparii-logo.webp
 ```
 
 Do not deploy `local-booking.php`, local tests, test adapters, the draft SQL, or `config.example.php` into a public directory. The existing main-site changes are `api/bootstrap.php`, `admin/index.php`, `admin/admin.css`, `admin/update-status.php`, `admin/appointments.php`, `admin/update-appointment.php` and `privacy-policy.html`. Back up the current versions first. These changes must be deployed together after the matching migration has been verified.
@@ -40,7 +42,8 @@ Copy `appointment/private/config.example.php` to `appointment/private/config.php
 | `TIPARII_BOOKING_ENABLED` | `true` only after the release checks pass. Default is off. |
 | `TIPARII_DB_DSN` | Existing database PDO DSN, e.g. `mysql:host=localhost;dbname=YOUR_DATABASE;charset=utf8mb4`. |
 | `TIPARII_DB_USER` / `TIPARII_DB_PASSWORD` | Existing database user and private password. |
-| `TIPARII_TURNSTILE_SITE_KEY` / `TIPARII_TURNSTILE_SECRET` | Cloudflare Turnstile keys for the exact portal hostname. |
+| `TIPARII_APPOINTMENT_PRIVATE_ROOT` | Optional absolute path to the private parent when the default sibling of `public_html` cannot be used. |
+| `TIPARII_TURNSTILE_SITE_KEY` / `TIPARII_TURNSTILE_SECRET` | Cloudflare Turnstile keys for `tiparii.com`. |
 | `TIPARII_RATE_LIMIT_SECRET` | A unique random secret, at least 32 bytes. |
 | `TIPARII_WHATSAPP_ENABLED` | Keep unset/false until the verified provider adapter and templates are ready. |
 | `TIPARII_WHATSAPP_TOKEN` | Private SpeedX token, only for the verified private adapter. |

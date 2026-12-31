@@ -4,7 +4,11 @@ $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && in_array(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0], ['localhost', '127.0.0.1'], true);
 $config = [];
 if (!$local) {
-    $path = dirname(__DIR__) . '/private/config.php';
+    $privateRoot = getenv('TIPARII_APPOINTMENT_PRIVATE_ROOT') ?: dirname(__DIR__, 2) . '/tiparii-appointment-private';
+    $privateRoot = realpath($privateRoot);
+    $documentRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    if (!$privateRoot || !$documentRoot || $privateRoot === $documentRoot || str_starts_with($privateRoot, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) { http_response_code(503); exit('The appointment portal is not available yet.'); }
+    $path = $privateRoot . '/private/config.php';
     $config = is_file($path) ? require $path : [];
     if (($_SERVER['HTTPS'] ?? '') !== 'on' || !is_array($config) || ($config['booking_enabled'] ?? false) !== true || empty($config['turnstile_site_key']) || empty($config['turnstile_secret']) || strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) !== strtolower((string)($config['turnstile_hostname'] ?? ''))) {
         http_response_code(503);

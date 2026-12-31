@@ -11,7 +11,9 @@ DirectoryIndex index.php
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
-RewriteRule ^ https://appointment.tiparii.com%{REQUEST_URI} [R=302,L,NE]
+RewriteRule ^ https://tiparii.com%{REQUEST_URI} [R=302,L,NE]
+RewriteCond %{HTTP_HOST} ^www\.tiparii\.com$ [NC]
+RewriteRule ^ https://tiparii.com%{REQUEST_URI} [R=302,L,NE]
 <FilesMatch "(^\.|\.(sql|zip|log|bak|ini|env)$)">
 Require all denied
 </FilesMatch>

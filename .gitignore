@@ -1,2 +1,4 @@
 /api/config.php
 /assets/videos/*.mp4
+/appointment/local.php
+/appointment/private/config.php

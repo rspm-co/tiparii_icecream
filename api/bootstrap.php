@@ -40,3 +40,25 @@ function require_admin(): void {
     start_admin_session();
     if (empty($_SESSION['admin_id'])) { header('Location: login.php'); exit; }
 }
+
+function admin_csrf_token(): string {
+    if (empty($_SESSION['admin_csrf'])) $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+    return $_SESSION['admin_csrf'];
+}
+
+function verify_admin_csrf(mixed $token): bool {
+    return is_string($token) && isset($_SESSION['admin_csrf']) && hash_equals($_SESSION['admin_csrf'], $token);
+}
+
+function require_tiparii_booking_role(array $allowed): string {
+    try {
+        $query = db()->prepare("SELECT r.role FROM tiparii_booking_admin_roles r JOIN brands b ON b.id=r.brand_id JOIN admin_users u ON u.id=r.admin_user_id WHERE r.admin_user_id=? AND b.slug='tiparii' AND b.is_active=1 AND u.is_active=1 LIMIT 1");
+        $query->execute([(int)($_SESSION['admin_id'] ?? 0)]);
+        $role = $query->fetchColumn();
+        if (!is_string($role) || !in_array($role, $allowed, true)) { http_response_code(403); exit('You do not have access to Tiparii appointments.'); }
+        return $role;
+    } catch (Throwable $error) {
+        error_log('Tiparii booking authorization unavailable: ' . get_class($error));
+        http_response_code(503); exit('Appointment access is not configured.');
+    }
+}

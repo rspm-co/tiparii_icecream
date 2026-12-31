@@ -1,0 +1,77 @@
+# Tiparii appointment portal: hosting preparation
+
+**Status: not yet approved as production-ready.** This document describes the intended deployment and the checks still required. Do not import the draft migration or turn on booking until the hosted schema, security, WhatsApp provider configuration and staging flow have been verified.
+
+## Scope
+
+The portal is designed to use Tiparii's existing MySQL database and its existing `brands`, `leads` and `admin_users` tables. The migration adds appointment-specific tables. The portal does not create a new production database. Google Calendar is outside the current scope.
+
+## Private and public folders
+
+Configure `appointment.tiparii.com` so its document root is **only** `appointment/public/`. The sibling `appointment/app/`, `appointment/private/`, `appointment/cron/`, SQL files, tests, backups, and Git metadata must not be web-accessible from this or any other domain. A separate hosting site/private parent may be necessary if a subdomain folder under another public root would expose these files. Confirm using actual HTTP requests before launch.
+
+Deploy only these portal files:
+
+```text
+private parent/
+  app/tiparii-turnstile.php
+  app/tiparii-speedx.php
+  private/config.php               (created privately; never committed)
+  cron/tiparii-first-admin.php
+  cron/tiparii-cleanup-rate-limits.php
+  cron/tiparii-notifications.php
+  public/
+    .htaccess
+    index.php
+    booking.php
+    assets/tiparii-booking.js
+    assets/tiparii-preview.css
+    assets/tiparii-logo.webp
+```
+
+Do not deploy `local-booking.php`, local tests, test adapters, the draft SQL, or `config.example.php` into a public directory. The existing main-site changes are `api/bootstrap.php`, `admin/index.php`, `admin/admin.css`, `admin/update-status.php`, `admin/appointments.php`, `admin/update-appointment.php` and `privacy-policy.html`. Back up the current versions first. These changes must be deployed together after the matching migration has been verified.
+
+## Configuration
+
+Copy `appointment/private/config.example.php` to `appointment/private/config.php` in the private parent. Configure the PHP process environment using the hosting provider's supported mechanism, or edit the private configuration file directly if process environment variables are unavailable to both web and cron PHP. Never put credentials in browser JavaScript, public `.htaccess`, the public document root, or Git.
+
+| Variable | Purpose |
+| --- | --- |
+| `TIPARII_BOOKING_ENABLED` | `true` only after the release checks pass. Default is off. |
+| `TIPARII_DB_DSN` | Existing database PDO DSN, e.g. `mysql:host=localhost;dbname=YOUR_DATABASE;charset=utf8mb4`. |
+| `TIPARII_DB_USER` / `TIPARII_DB_PASSWORD` | Existing database user and private password. |
+| `TIPARII_TURNSTILE_SITE_KEY` / `TIPARII_TURNSTILE_SECRET` | Cloudflare Turnstile keys for the exact portal hostname. |
+| `TIPARII_RATE_LIMIT_SECRET` | A unique random secret, at least 32 bytes. |
+| `TIPARII_WHATSAPP_ENABLED` | Keep unset/false until the verified provider adapter and templates are ready. |
+| `TIPARII_WHATSAPP_TOKEN` | Private SpeedX token, only for the verified private adapter. |
+| `TIPARII_WHATSAPP_API_VERSION` / `TIPARII_WHATSAPP_PHONE_NUMBER_ID` | SpeedX API version (for example `v1.0`) and the configured phone-number ID. |
+| `TIPARII_WHATSAPP_IMAGE_URL` | Public HTTPS image URL approved for the confirmation template's header. |
+| `TIPARII_WHATSAPP_REMINDER_24H_TEMPLATE` / `TIPARII_WHATSAPP_REMINDER_2H_TEMPLATE` | Actual approved utility template names. |
+| `TIPARII_WHATSAPP_REMINDERS_SAME_FORMAT` | Set to `true` only after both reminder templates are confirmed to use the same image header and five body parameters. |
+
+`getenv()` reads the environment visible to the PHP process; creating an arbitrary `.env` file does not automatically make these variables available. Confirm both web PHP and CLI cron can read the intended configuration without displaying the values publicly.
+
+## Database and first admin
+
+1. Back up the existing database and files. Inspect the live `SHOW CREATE TABLE` output and MySQL/MariaDB version before applying `database/migrations/002-tiparii-appointments-draft.sql`. The draft assumes the existing column types in `database/schema.sql`.
+2. Test the migration first against a fresh copy of the hosted schema. MySQL DDL may commit independently, so stop and investigate any error rather than rerunning blindly. Do not import `database/schema.sql` over an existing database.
+3. Configure private credentials. Run `php appointment/cron/tiparii-first-admin.php EXISTING_ADMIN_EMAIL` from the private application directory using a real existing active Tiparii CRM administrator's email. This grants only that existing account initial Tiparii appointment super-admin access. It does not create a new login. Keep the CLI script outside web roots.
+4. The existing admin at `tiparii.com/admin/` gets an Appointments link. Appointment roles are brand-scoped; users with no assigned Tiparii appointment role receive no access. The initial role command cannot be run again after a Tiparii appointment super-admin exists.
+
+## WhatsApp limitation
+
+Bookings and three notification records are written in one transaction. The included private SpeedX transport follows the supplied confirmation script: an image header and five body parameters in the order customer name, booking ID, date, time range and office address. Until WhatsApp is enabled and its credentials, API version, phone-number ID and approved image URL are configured, no messages are sent. The confirmation request must be tested with an approved recipient before launch. Delivery webhook authentication and the approved reminder template formats have not been verified; reminders remain disabled by default.
+
+The worker expects the included private transport file to return a callable. The callable accepts `(array $message, array $config)` and returns `['accepted' => true, 'message_id' => 'provider-id']` only when the provider confirms acceptance. It preserves the supplied confirmation template format and image header and never automatically retries an uncertain request. Provider acceptance is not delivery; delivery status requires a separately verified webhook. An interrupted or ambiguous send is marked for manual review. Appointment communication consent is separate from marketing consent.
+
+Configure cron only after the transport and templates are tested. Run the private notification worker at the fastest supported safe interval and rate-limit cleanup daily. If an appointment is cancelled, pending queued notifications are skipped; an already in-flight external request cannot be recalled. The worker skips expired reminders.
+
+## Verification and rollback
+
+- Confirm HTTPS, exact Turnstile hostname/action, 10-seat capacity, 1–3 seat limit, Sunday closure, lunch break and double-booking behavior using the live-compatible staging environment.
+- Confirm appointment access works for a granted administrator, is denied for an ungranted account, and is read-only for viewers. Test CSRF, expiry and login protections before launch.
+- Submit a real Turnstile-verified staging booking and verify the existing lead and new appointment. Confirm the old enquiry form still works.
+- Confirm each WhatsApp template and image header with approved recipients; verify webhooks and delivery separately. Missing reminder templates are not sent.
+- Keep booking disabled if any check fails. Save the old website files and a database backup. For rollback, disable booking and cron, preserve new booking records, restore the previous website files, and reconcile records before retrying. Do not drop or overwrite existing tables.
+
+The existing admin login still needs a production security review, including brute-force protection, session expiry and two-factor authentication. Role assignment management, full CRM reporting, follow-up workflows, booking settings UI and authenticated provider delivery webhooks are not yet implemented. The production endpoint has not yet been tested end to end against real Turnstile keys or the hosted schema.

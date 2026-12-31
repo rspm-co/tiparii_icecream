@@ -1,0 +1,3 @@
+WORK IN PROGRESS - DO NOT DEPLOY OR IMPORT THE DRAFT SQL.
+
+The Tiparii portal is being built against Tiparii's existing leads, brands, admin_users and /admin/ panel. Booking is disabled by default in production. The existing database schema must be verified and the migration tested before import. See docs/tiparii-integration-plan.md. No production database or existing live website files have been modified.
